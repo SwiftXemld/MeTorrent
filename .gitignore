@@ -1,0 +1,19 @@
+# Rust build outputs
+/target/
+**/*.rs.bk
+
+# Packaged release artifacts (upload to GitHub Releases instead)
+/dist/
+
+# Local Windows shortcuts & helper scripts
+*.lnk
+*.bat
+*.old
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

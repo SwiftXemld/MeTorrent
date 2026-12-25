@@ -1,0 +1,52 @@
+MqTorrent — Third-Party Software & Asset Notices
+================================================
+
+MqTorrent includes or dynamically links against the following third-party
+open-source libraries, fonts, and redistributable components. All trademarks
+and copyrights belong to their respective owners.
+
+1. librqbit (and librqbit-* crates: librqbit-utp, librqbit-dht, librqbit-lsd,
+   librqbit-tracker-comms, librqbit-peer-protocol, librqbit-dualstack-sockets,
+   librqbit-bencode, librqbit-buffers, librqbit-core)
+   - License: Apache-2.0
+   - Source: https://github.com/ikatson/rqbit
+
+2. Tokio & Tokio-Util
+   - License: MIT
+   - Source: https://github.com/tokio-rs/tokio
+
+3. Axum
+   - License: MIT
+   - Source: https://github.com/tokio-rs/axum
+
+4. TAO, WRY & webview2-com (Tauri Windowing and WebView2 COM bindings)
+   - License: Apache-2.0 OR MIT (webview2-com: MIT)
+   - Source: https://github.com/tauri-apps/wry, https://github.com/wravery/webview2-rs
+
+5. Rust Ecosystem Crates
+   - serde, serde_json, anyhow, chrono, sha1, hex, rfd, directories, open,
+     arboard, urlencoding, tracing, tracing-subscriber
+   - License: MIT OR Apache-2.0 (see Cargo.lock for exact versions)
+
+6. Google Sans Font (web/fonts/google-sans-*.woff2)
+   - License: SIL Open Font License, Version 1.1 (OFL-1.1)
+   - Source: https://fonts.google.com/
+
+7. Lucide Icon Paths (inline SVG icons in web/app.js)
+   - License: ISC License
+   - Source: https://lucide.dev/
+
+8. Microsoft Edge WebView2 Loader (WebView2Loader.dll)
+   - Copyright (c) Microsoft Corporation. All rights reserved.
+   - Distributed under the Microsoft Edge WebView2 SDK Redistributable License.
+   - https://learn.microsoft.com/en-us/microsoft-edge/webview2/
+
+-------------------------------------------------------------------------------
+Apache License 2.0 summary:
+  http://www.apache.org/licenses/LICENSE-2.0
+
+MIT License summary:
+  https://opensource.org/licenses/MIT
+
+SIL Open Font License 1.1 summary:
+  https://openfontlicense.org/

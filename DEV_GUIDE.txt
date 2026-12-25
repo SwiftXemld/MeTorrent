@@ -1,0 +1,180 @@
+================================================================================
+MqTorrent — Руководство разработчика (DEV_GUIDE.txt)
+Версия: 1.0.2 | Rust edition 2024 | Windows x64 (GNU / MSVC)
+Репозиторий: https://github.com/SwiftXemld/MqTorrent
+Сайт:        https://mqtorrent.netlify.app
+================================================================================
+
+1. ОБЩАЯ АРХИТЕКТУРА
+---------------------
+MqTorrent — десктопный BitTorrent-клиент на Rust с нативной оболочкой Windows
+(tao + wry / Microsoft Edge WebView2) и встроенным в бинарник веб-интерфейсом.
+
+Схема работы:
+  [Окно Windows: tao + wry WebView2] (src/main.rs)
+         |
+         | HTTP 127.0.0.1:<случайный порт> + заголовок X-MqTorrent-Token
+         v
+  [Локальный HTTP-сервер: axum]      (src/server.rs)
+         |
+         | mpsc::UnboundedSender<EngineCommand> + RwLock<EngineSnapshot>
+         v
+  [Торрент-движок: librqbit + tokio] (src/engine.rs)
+         |
+         +--> UPnP / NAT-PMP проброс портов (src/port_forward.rs)
+         +--> Создание и парсинг .torrent   (src/torrent_creator.rs)
+         +--> Настройки settings.json       (src/settings.rs)
+         +--> Windows-интеграция / IPC      (src/system.rs)
+
+Весь фронтенд (web/index.html, web/app.css, web/app.js и шрифты web/fonts/*.woff2)
+вшивается прямо в MqTorrent.exe через include_str! / include_bytes! в src/server.rs.
+Внешние файлы фронтенда рядом с .exe не требуются — нужен только WebView2Loader.dll.
+
+
+2. СТРУКТУРА ПРОЕКТА (ЧТО ЗА ЧТО ОТВЕЧАЕТ)
+------------------------------------------
+Корень проекта:
+  Cargo.toml               — метаданные, зависимости и release-профиль (LTO, strip, panic=abort)
+  Cargo.lock               — зафиксированные версии крейтов
+  build.rs                 — компиляция Windows-ресурсов (иконка и версия в .exe) через windres/rc.exe
+  .cargo/config.toml       — настройки компиляции Cargo
+  netlify.toml             — конфиг деплоя сайта (publish = "site")
+  README.md / CHANGELOG.md — документация и история версий
+  LICENSE                  — лицензия MIT
+  THIRD-PARTY-LICENSES.txt — лицензии сторонних библиотек и шрифта Google Sans
+
+Бэкенд (src/):
+  src/main.rs              — точка входа: проверка единого экземпляра (IPC), запуск Tokio,
+                             создание окна tao и WebView2 (wry), системный трей, DWM-тема
+                             заголовка, Drag & Drop .torrent, автовосстановление WebView2
+                             при падении процесса (webview2-com), прогресс на панели задач
+                             (ITaskbarList3), синхронное сохранение размера окна при выходе.
+  src/engine.rs            — ядро поверх librqbit: цикл engine_loop, управление сессией
+                             (включая честный IPv4-only bind на 0.0.0.0), перезапуск сессии
+                             с CancellationToken, кастомное хранилище MissingFilesGuardStorage
+                             (ленивое открытие файлов read-only для сидинга чтобы не блокировать
+                             .exe/архивы, разреженные NTFS-файлы, fallback_folder для удаления
+                             оставшихся файлов, защита от перезагрузки удалённых файлов «Файл
+                             утерян»), BEP 27 для приватных торрентов, сглаживание скорости,
+                             DHT fallback при os error 10048, история скорости и журнал событий.
+  src/server.rs            — локальный HTTP/API сервер на axum (127.0.0.1:0):
+                             - защита всех /api/* токеном X-MqTorrent-Token и проверкой Host/Origin;
+                             - раздача встроенных HTML/CSS/JS/шрифтов с инжектом темы, языка и масштаба;
+                             - эндпоинты /api/state, /api/settings, /api/ui-prefs, /api/categories,
+                               /api/torrents/*, /api/create-torrent/*, /api/dialog/*, /api/disk-space;
+                             - стриминг /stream/{id}/{file_idx} с поддержкой Range-запросов,
+                               блокировкой активных MIME (XSS-защита) и Content-Security-Policy: sandbox.
+  src/settings.rs          — структура Settings, TorrentUserMeta, ThemePreset (midnight/carbon/
+                             nord/light), Language (ru/en), MarqueeMode (hover/always/off).
+                             Атомарное сохранение в settings.json, бэкап битого JSON в .bak,
+                             санитизация портов/масштаба/лимитов (SI-килобайты, 1 КБ = 1000 Б).
+  src/system.rs            — нативная интеграция Windows (WinAPI / FFI):
+                             - аутентифицированный локальный IPC (единый экземпляр + передача
+                               .torrent и magnet: аргументов + восстановление зависшего процесса);
+                             - иконка в системном трее (Shell_NotifyIconW);
+                             - прогресс-бар на панели задач (ITaskbarList3);
+                             - свободное место на диске (GetDiskFreeSpaceExW), буфер обмена (arboard),
+                               автозапуск и ассоциации .torrent / magnet: в HKCU реестре.
+  src/torrent_creator.rs   — собственный bencode-кодер/декодер, парсер .torrent (включая BEP 47
+                             padding-файлы с сохранением точных смещений byte_offset и
+                             padded_total_size), SHA-1 хеширование с контролем TOCTOU по размеру
+                             файлов, пропуском симлинков/NTFS junction и лимитом глубины (64),
+                             валидацией piece_size и атомарной записью через .tmp.
+  src/port_forward.rs      — автоматический проброс TCP/UDP портов через UPnP IGD (SSDP + SOAP)
+                             и NAT-PMP, защита от SSRF/CRLF в SSDP, проверка источника UDP в
+                             NAT-PMP, поддержка XML с namespace и определение CGNAT.
+
+Фронтенд (web/):
+  web/index.html           — вся разметка приложения: менюбар, тулбар, сайдбар, таблица/карточки,
+                             нижняя панель подробностей (Inspector Drawer), модальные окна
+                             (добавление .torrent/Magnet, создание .torrent, удаление, категории,
+                             настройки с автосохранением и кнопкой «Закрыть», встроенный плеер).
+  web/app.css              — плоский стиль Windows 11, 4 темы (midnight, carbon, nord, light),
+                             CSS-переменная --ui-scale (0.75..1.50), симметричные flex-тумблеры,
+                             процент над полосой прогресса в таблице и состояния цветов
+                             (загрузка/раздача — синий, пауза — жёлтый, завершён — серый, ошибка — красный).
+  web/app.js               — вся логика UI (vanilla JS, без фреймворков и сборщиков):
+                             адаптивный поллинг /api/state, diff-рендеринг таблицы/карточек без
+                             мерцания DOM, дерево файлов, Canvas-график скорости и карта кусков,
+                             автосохранение настроек, заглушка VLC для .avi/.wmv/.ts/.mkv,
+                             полная локализация RU/EN (словарь I18N), горячие клавиши и focus trap.
+  web/fonts/*.woff2        — локальные шрифты Google Sans (кириллица + латиница).
+
+Ресурсы, установщик, скрипты и сайт:
+  assets/                  — app.rc, icon.ico, icon.png, icon_64.rgba (иконка трея).
+  installer/MqTorrent.iss  — скрипт Windows-установщика Inno Setup 6.
+  scripts/build-release.ps1 — полный пайплайн релиза: остановка процесса -> cargo test ->
+                             cargo clippy -D warnings -> cargo build --release -> сборка
+                             Portable ZIP -> Inno Setup -> генерация SHA256SUMS.txt в dist/.
+  site/                    — статический лендинг для Netlify (index.html, style.css, script.js,
+                             assets/icon.png, assets/screenshots/*.png, fonts/*.woff2).
+
+
+3. КЛЮЧЕВЫЕ ЗАВИСИМОСТИ (Cargo.toml)
+------------------------------------
+  librqbit 9 + librqbit-utp 0.7 — BitTorrent-движок (DHT, PEX, uTP, HTTP/UDP трекеры, стриминг)
+  tokio 1 + tokio-util 0.7      — асинхронный рантайм и потоковое чтение файлов
+  axum 0.8                      — локальный HTTP API и сервер стриминга
+  tao 0.34 + wry 0.53           — нативное окно Windows и встроенный WebView2
+  webview2-com 0.38             — Win32 COM-обработчик падения процесса WebView2 (Windows)
+  raw-window-handle 0.6         — получение HWND для WinAPI и диалогов
+  serde / serde_json 1          — сериализация настроек и JSON API
+  rfd 0.15                      — нативные системные диалоги выбора файлов/папок
+  directories 6                 — стандартные пути данных Windows (%LOCALAPPDATA%)
+  chrono 0.4                    — даты добавления торрентов и временные метки логов
+  sha1 0.10 + hex 0.4           — расчёт Info-Hash и хэшей кусков при создании .torrent
+  arboard 3                     — мониторинг и вставка из буфера обмена
+  open 5                        — безопасное открытие папок/файлов и внешних ссылок (VLC)
+  urlencoding 2                 — кодирование URL и magnet-параметров
+  anyhow 1 + tracing 0.1        — обработка ошибок и логирование
+
+
+4. ПУТИ ХРАНЕНИЯ ДАННЫХ НА WINDOWS
+----------------------------------
+Базовая папка данных приложения (directories::ProjectDirs "MqTorrent"):
+  %LOCALAPPDATA%\MqTorrent\MqTorrent\data\
+
+Содержимое папки данных:
+  settings.json       — пользовательские настройки, категории, метаданные торрентов, UI-преференсы
+  settings.json.bak   — автоматический бэкап при повреждении settings.json
+  session\            — персистентная сессия librqbit (session.json, *.torrent, *.bitv)
+  ipc.json            — порт, PID и случайный токен текущего экземпляра для single-instance IPC
+
+Кэш WebView2:
+  %LOCALAPPDATA%\MqTorrent\MqTorrent\data\webview2\
+
+Релизные артефакты (создаются скриптом build-release.ps1):
+  dist\MqTorrent-<ver>-Setup.exe
+  dist\MqTorrent-<ver>-win64-portable.zip
+  dist\MqTorrent-<ver>-win64-portable\
+  dist\SHA256SUMS.txt
+
+
+5. СБОРКА, ТЕСТЫ И ПРОВЕРКА КАЧЕСТВА
+------------------------------------
+Требования на Windows:
+  - Rust toolchain (rustup, стабильный канал, цель x86_64-pc-windows-gnu или msvc)
+  - Для GNU-сборки: WinLibs MinGW-w64 (gcc / windres в PATH)
+  - Для сборки Setup.exe: Inno Setup 6 (ISCC.exe)
+
+Основные команды (PowerShell в корне проекта):
+  cargo test                                — прогон всех 46 unit- и интеграционных тестов
+  cargo clippy --all-targets -- -D warnings — строгая проверка линтером (должно быть 0 предупреждений)
+  cargo build --release                     — сборка оптимизированного target\release\MqTorrent.exe
+  .\scripts\build-release.ps1               — полный релизный цикл (тесты + clippy + билд + ZIP + Setup + SHA256)
+
+
+6. ВАЖНЫЕ ПРАВИЛА ДЛЯ БУДУЩИХ ДОРАБОТОК
+---------------------------------------
+- Единицы измерения: везде используется международный стандарт SI (1 КБ = 1000 Б,
+  1 МБ = 1 000 000 Б, скорости в Б/с, КБ/с, МБ/с, ГБ/с).
+- Приватные торренты (BEP 27): никогда не передавать публичные трекеры глобально в
+  SessionOptions::trackers — только через fallback_trackers_for(auto_pub, is_private).
+- Файловые блокировки Windows: в MissingFilesGuardStorage файлы для сидинга открываются
+  только read-only (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE), а при простое
+  хэндлы закрываются — не возвращайте постоянный write-хэндл, иначе .exe и архивы не откроются.
+- Безопасность локального HTTP: все /api/* требуют X-MqTorrent-Token; /stream/* всегда
+  отдаётся с nosniff, sandbox CSP и подменой HTML/SVG/XML/JS на application/octet-stream.
+- Сетевой IPC: порт выбирается динамически (127.0.0.1:0) со случайным токеном в ipc.json;
+  любые входящие строки ограничены по длине (защита от OOM).
+================================================================================

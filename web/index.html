@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="__MQTORRENT_LANG__" data-theme="__MQTORRENT_THEME__" style="--ui-scale: __MQTORRENT_SCALE__;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mt-token" content="__MQTORRENT_TOKEN__" />
+  <title>MqTorrent</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Native-style Desktop Menu Bar -->
+    <nav class="menubar" id="menubar" role="menubar">
+      <div class="mb-item" data-mb="file">
+        <button class="mb-trigger" type="button" data-i18n="menu_file">Файл</button>
+        <div class="mb-menu hidden">
+          <button class="menu-item" data-menu="add_torrent">
+            <span data-i18n="menu_add_torrent">Добавить .torrent-файл...</span>
+            <span class="menu-kbd">Ctrl+O</span>
+          </button>
+          <button class="menu-item" data-menu="add_magnet">
+            <span data-i18n="menu_add_magnet">Добавить Magnet / URL...</span>
+            <span class="menu-kbd">Ctrl+M</span>
+          </button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" data-menu="create_torrent">
+            <span data-i18n="create_torrent">Создать .torrent...</span>
+          </button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" data-menu="quit_app">
+            <span data-i18n="menu_quit">Выход</span>
+            <span class="menu-kbd">Ctrl+Q</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-item" data-mb="transfers">
+        <button class="mb-trigger" type="button" data-i18n="menu_transfers">Передачи</button>
+        <div class="mb-menu hidden">
+          <button class="menu-item" id="mbResumeSel" data-menu="resume_sel">
+            <span data-i18n="resume_sel">Возобновить выбранные</span>
+            <span class="menu-kbd">Space</span>
+          </button>
+          <button class="menu-item" id="mbPauseSel" data-menu="pause_sel">
+            <span data-i18n="pause_sel">Приостановить выбранные</span>
+          </button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" data-menu="resume_all">
+            <span data-i18n="resume_all">Возобновить все</span>
+          </button>
+          <button class="menu-item" data-menu="pause_all">
+            <span data-i18n="pause_all">Приостановить все</span>
+          </button>
+          <div class="menu-sep"></div>
+          <button class="menu-item red" id="mbDeleteSel" data-menu="delete_sel">
+            <span data-i18n="delete_sel">Удалить выбранные...</span>
+            <span class="menu-kbd">Del</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-item" data-mb="view">
+        <button class="mb-trigger" type="button" data-i18n="menu_view">Вид</button>
+        <div class="mb-menu hidden">
+          <button class="menu-item" data-menu="view_table" id="mbViewTable">
+            <span data-i18n="view_table">Таблица</span>
+            <span class="ico menu-check" data-ico="check"></span>
+          </button>
+          <button class="menu-item" data-menu="view_cards" id="mbViewCards">
+            <span data-i18n="view_cards">Карточки</span>
+            <span class="ico menu-check" data-ico="check"></span>
+          </button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" data-menu="toggle_sidebar" id="mbToggleSidebar">
+            <span data-i18n="toggle_sidebar">Боковая панель</span>
+            <span class="ico menu-check" data-ico="check"></span>
+          </button>
+          <button class="menu-item" data-menu="toggle_drawer" id="mbToggleDrawer">
+            <span data-i18n="toggle_drawer_lbl">Панель подробностей</span>
+            <span class="ico menu-check" data-ico="check"></span>
+          </button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" data-menu="toggle_lang">
+            <span id="menuLangLabel">Язык: English</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-item" data-mb="tools">
+        <button class="mb-trigger" type="button" data-i18n="menu_tools">Инструменты</button>
+        <div class="mb-menu hidden">
+          <button class="menu-item" data-menu="settings">
+            <span data-i18n="settings">Настройки...</span>
+            <span class="menu-kbd">Ctrl+,</span>
+          </button>
+          <button class="menu-item" data-menu="open_data_dir">
+            <span data-i18n="open_data_dir">Папка данных</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-item" data-mb="help">
+        <button class="mb-trigger" type="button" data-i18n="menu_help">Справка</button>
+        <div class="mb-menu hidden">
+          <button class="menu-item" data-menu="about">
+            <span data-i18n="about">О программе</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Compact Native Desktop Toolbar -->
+    <header class="toolbar">
+      <div class="toolbar-left">
+        <button id="btnAddTorrent" class="tb-btn primary" data-tip="add_torrent_tip">
+          <span class="ico" data-ico="plus"></span>
+          <span data-i18n="add_torrent">Добавить</span>
+        </button>
+
+        <button id="btnAddMagnet" class="tb-btn" data-tip="add_magnet_tip">
+          <span class="ico" data-ico="magnet"></span>
+          <span>Magnet</span>
+        </button>
+
+        <div class="tb-sep"></div>
+
+        <button id="btnResumeSel" class="tb-icon-btn" disabled data-tip="resume_sel">
+          <span class="ico" data-ico="play"></span>
+        </button>
+        <button id="btnPauseSel" class="tb-icon-btn" disabled data-tip="pause_sel">
+          <span class="ico" data-ico="pause"></span>
+        </button>
+        <button id="btnFolderSel" class="tb-icon-btn" disabled data-tip="open_folder">
+          <span class="ico" data-ico="folder-open"></span>
+        </button>
+        <button id="btnDeleteSel" class="tb-icon-btn danger" disabled data-tip="delete_sel">
+          <span class="ico" data-ico="trash-2"></span>
+        </button>
+        <span id="selCountBadge" class="sel-count hidden"></span>
+
+        <div class="tb-sep"></div>
+
+        <button id="btnCreateTorrent" class="tb-icon-btn" data-tip="create_torrent">
+          <span class="ico" data-ico="file-plus-2"></span>
+        </button>
+        <button id="btnSettings" class="tb-icon-btn" data-tip="settings">
+          <span class="ico" data-ico="settings"></span>
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <div id="cardsSortWrap" class="cards-sort-wrap hidden">
+          <select id="cardsSortSelect" class="cards-sort-select" data-i18n-aria="sort_by" aria-label="Сортировка">
+            <option value="id">#</option>
+            <option value="name" data-i18n="col_name">Название</option>
+            <option value="size" data-i18n="col_size">Размер</option>
+            <option value="progress" data-i18n="col_progress">Прогресс</option>
+            <option value="state" data-i18n="col_state">Статус</option>
+            <option value="seeds" data-i18n="col_seeds">Сиды</option>
+            <option value="peers" data-i18n="col_peers">Пиры</option>
+            <option value="dl" data-i18n="col_dl">Загрузка</option>
+            <option value="ul" data-i18n="col_ul">Отдача</option>
+            <option value="eta" data-i18n="col_eta">Осталось</option>
+            <option value="ratio" data-i18n="col_ratio">Рейтинг</option>
+          </select>
+          <button id="btnCardsSortDir" class="tb-icon-btn sort-dir-btn" type="button" data-tip="sort_dir" data-i18n-aria="sort_dir" aria-label="Направление сортировки">▲</button>
+        </div>
+
+        <button id="activeFilterChip" class="filter-chip hidden" type="button" data-tip="reset_filters">
+          <span id="activeFilterText" class="num"></span>
+          <span class="ico" data-ico="x"></span>
+        </button>
+
+        <div class="search-box">
+          <span class="ico search-ico" data-ico="search"></span>
+          <input id="searchInput" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="search_placeholder" placeholder="Фильтр..." />
+          <button id="btnClearSearch" class="search-clear hidden" type="button" data-tip="clear_search" data-i18n-aria="clear_search" aria-label="Очистить поиск">
+            <span class="ico" data-ico="x"></span>
+          </button>
+        </div>
+
+        <div class="view-switch" role="group">
+          <button id="btnViewTable" class="vs-btn active" data-tip="view_table">
+            <span class="ico" data-ico="list"></span>
+          </button>
+          <button id="btnViewCards" class="vs-btn" data-tip="view_cards">
+            <span class="ico" data-ico="layout-grid"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Clipboard Magnet Strip -->
+    <div id="clipboardBanner" class="clipboard-banner hidden">
+      <div class="cb-left">
+        <span class="ico" data-ico="magnet"></span>
+        <span data-i18n="cb_detected">Magnet-ссылка в буфере:</span>
+        <strong id="cbPreview" class="cb-preview"></strong>
+      </div>
+      <div class="cb-actions">
+        <button id="btnCbAdd" class="btn btn-primary btn-xs" data-i18n="add_now">Добавить</button>
+        <button id="btnCbDismiss" class="btn btn-ghost btn-xs" data-i18n="dismiss">Скрыть</button>
+      </div>
+    </div>
+
+    <!-- Main Body: Sidebar + Transfer List + Details -->
+    <div class="workspace">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-scroll">
+          <div class="sidebar-section">
+            <div class="sidebar-heading" data-i18n="section_transfers">Статус</div>
+            <nav id="statusFilterList" class="nav-list"></nav>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-heading-row">
+              <span class="sidebar-heading" data-i18n="section_categories">Категории</span>
+              <button id="btnAddCatToggle" class="mini-icon-btn" data-tip="add_category">
+                <span class="ico" data-ico="plus"></span>
+              </button>
+            </div>
+            <nav id="categoryFilterList" class="nav-list"></nav>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div id="sbDiskWidget" class="disk-widget">
+            <div class="disk-row">
+              <span class="disk-label">
+                <span class="ico" data-ico="hard-drive"></span>
+                <span id="sbDiskLabel">C:</span>
+              </span>
+              <span id="sbDiskFree" class="disk-free num">—</span>
+            </div>
+            <div class="disk-bar-track">
+              <div id="sbDiskBar" class="disk-bar-fill" style="width: 0%"></div>
+            </div>
+            <div class="tel-totals num">
+              <span>↓ <span id="sbSessDl">0 Б</span></span>
+              <span>↑ <span id="sbSessUl">0 Б</span></span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div id="sidebarResizer" class="v-resizer"></div>
+
+      <main class="main-col">
+        <div id="transferViewport" class="transfer-viewport">
+          <!-- Table View (also renders clean header when empty!) -->
+          <div id="tableContainer" class="table-container">
+            <table class="torrent-table">
+              <thead>
+                <tr id="tableHeaderRow"></tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Compact Card List View -->
+          <div id="cardsContainer" class="cards-container hidden"></div>
+
+          <!-- Quiet Native Empty Overlay -->
+          <div id="emptyState" class="empty-state hidden">
+            <div class="empty-inner">
+              <span class="ico empty-ico" data-ico="file-down"></span>
+              <div class="empty-title" data-i18n="empty_title">Нет активных загрузок</div>
+              <div class="empty-desc" data-i18n="empty_desc">Перетащите .torrent-файл в окно или добавьте торрент через панель инструментов.</div>
+              <div class="empty-btns">
+                <button id="btnEmptyTorrent" class="btn btn-secondary btn-sm" data-i18n="open_torrent">Добавить .torrent</button>
+                <button id="btnEmptyMagnet" class="btn btn-secondary btn-sm" data-i18n="paste_magnet">Вставить Magnet</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter No Match -->
+          <div id="filterEmptyState" class="empty-state hidden">
+            <div class="empty-inner">
+              <div class="empty-title" data-i18n="no_match">Ничего не найдено</div>
+              <button id="btnResetFilters" class="btn btn-secondary btn-xs" data-i18n="reset_filters">Сбросить фильтр</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="drawerResizer" class="h-resizer hidden"></div>
+
+        <!-- Bottom Inspector Panel -->
+        <section id="detailsDrawer" class="details-drawer collapsed">
+          <div class="drawer-bar">
+            <div class="drawer-tabs" id="drawerTabs" role="tablist">
+              <button class="dtab active" type="button" role="tab" aria-selected="true" data-tab="general" data-i18n="tab_general">Общее</button>
+              <button class="dtab" type="button" role="tab" aria-selected="false" data-tab="files"><span data-i18n="tab_files">Файлы</span> <span id="tabFilesCnt" class="dtab-cnt">0</span></button>
+              <button class="dtab" type="button" role="tab" aria-selected="false" data-tab="peers"><span data-i18n="tab_peers">Пиры</span> <span id="tabPeersCnt" class="dtab-cnt">0</span></button>
+              <button class="dtab" type="button" role="tab" aria-selected="false" data-tab="trackers"><span data-i18n="tab_trackers">Трекеры</span> <span id="tabTrackersCnt" class="dtab-cnt">0</span></button>
+              <button class="dtab" type="button" role="tab" aria-selected="false" data-tab="graph" data-i18n="tab_graph">Скорость</button>
+              <button class="dtab" type="button" role="tab" aria-selected="false" data-tab="logs"><span data-i18n="tab_logs">Журнал</span> <span id="tabLogsCnt" class="dtab-cnt">0</span></button>
+            </div>
+            <div id="drawerSelectedTitle" class="drawer-sel-title hidden"></div>
+            <button id="btnToggleDrawer" class="mini-icon-btn" data-tip="toggle_drawer">
+              <span class="ico" id="drawerChevron" data-ico="chevron-up"></span>
+            </button>
+          </div>
+
+          <div id="drawerBody" class="drawer-body hidden">
+            <div id="paneGeneral" class="drawer-pane active"></div>
+            <div id="paneFiles" class="drawer-pane"></div>
+            <div id="panePeers" class="drawer-pane"></div>
+            <div id="paneTrackers" class="drawer-pane"></div>
+            <div id="paneGraph" class="drawer-pane">
+              <div class="graph-header">
+                <div class="graph-legend">
+                  <span class="leg-item"><i class="dot dl"></i><span data-i18n="download">Загрузка</span>: <strong id="grCurDl" class="num">0 Б/с</strong></span>
+                  <span class="leg-item"><i class="dot ul"></i><span data-i18n="upload">Отдача</span>: <strong id="grCurUl" class="num">0 Б/с</strong></span>
+                </div>
+                <div class="graph-right">
+                  <div class="seg-toggle" id="graphScopeGroup" role="group">
+                    <button type="button" class="seg-btn active" id="graphScopeAll" data-graph-scope="all" data-i18n="graph_scope_all">Общая</button>
+                    <button type="button" class="seg-btn" id="graphScopeSel" data-graph-scope="selected" data-i18n="graph_scope_sel">Выбранный</button>
+                  </div>
+                  <span class="graph-peak"><span data-i18n="peak">Масштаб</span>: <strong id="grPeak" class="num">—</strong></span>
+                </div>
+              </div>
+              <div class="graph-canvas-wrap">
+                <canvas id="speedGraphCanvas"></canvas>
+                <div id="graphTooltip" class="graph-tooltip hidden"></div>
+              </div>
+            </div>
+            <div id="paneLogs" class="drawer-pane">
+              <div class="logs-toolbar">
+                <div class="seg-toggle" id="logLevelFilters" role="group">
+                  <button type="button" class="seg-btn active" data-log-level="all" data-i18n="log_lvl_all">Все</button>
+                  <button type="button" class="seg-btn" data-log-level="warn" data-i18n="log_lvl_warn">Предупр.</button>
+                  <button type="button" class="seg-btn" data-log-level="error" data-i18n="log_lvl_err">Ошибки</button>
+                </div>
+                <input id="logSearchInput" type="text" class="mini-search" data-i18n-placeholder="log_search_ph" placeholder="Поиск в журнале..." />
+                <div class="logs-actions">
+                  <button id="btnCopyLogs" class="btn btn-secondary btn-xs">
+                    <span class="ico" data-ico="copy"></span>
+                    <span data-i18n="copy_logs">Копировать</span>
+                  </button>
+                  <button id="btnClearLogs" class="btn btn-ghost btn-xs">
+                    <span class="ico" data-ico="trash-2"></span>
+                    <span data-i18n="clear_logs">Очистить</span>
+                  </button>
+                </div>
+              </div>
+              <div id="logsList" class="logs-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar">
+      <div class="sb-left">
+        <span class="sb-status">
+          <i id="sbStatusDot" class="status-dot"></i>
+          <span id="sbStatusText" data-i18n="status_starting">Запуск...</span>
+        </span>
+        <span class="sb-sep"></span>
+        <span id="sbDht" class="sb-item num">DHT: 0</span>
+        <span class="sb-sep"></span>
+        <span id="sbPort" class="sb-item sb-port num">
+          <i id="sbPortDot" class="port-dot"></i>
+          <span id="sbPortText">Порт: —</span>
+        </span>
+        <span class="sb-sep"></span>
+        <span id="sbPeers" class="sb-item num">Пиры: 0</span>
+      </div>
+
+      <div class="sb-right">
+        <div class="dropdown-wrap">
+          <button id="btnSpeedLimit" class="sb-limit-btn">
+            <span class="ico" data-ico="gauge"></span>
+            <span id="sbLimitLabel" data-i18n="speed_limit">Лимит</span>
+          </button>
+          <div id="speedLimitPopup" class="popover-menu speed-limit-popup above right hidden">
+            <div class="speed-popup-cols">
+              <div class="speed-popup-col">
+                <div class="menu-title" data-i18n="dl_limit_title">Ограничение загрузки</div>
+                <button class="menu-item" data-limit-dl="0"><span data-i18n="unlimited">Без ограничений</span></button>
+                <button class="menu-item" data-limit-dl="500"><span class="limit-lbl">500 КБ/с</span></button>
+                <button class="menu-item" data-limit-dl="2000"><span class="limit-lbl">2 МБ/с</span></button>
+                <button class="menu-item" data-limit-dl="5000"><span class="limit-lbl">5 МБ/с</span></button>
+                <button class="menu-item" data-limit-dl="10000"><span class="limit-lbl">10 МБ/с</span></button>
+                <button class="menu-item" data-limit-dl="25000"><span class="limit-lbl">25 МБ/с</span></button>
+              </div>
+              <div class="speed-popup-vsep"></div>
+              <div class="speed-popup-col">
+                <div class="menu-title" data-i18n="ul_limit_title">Ограничение отдачи</div>
+                <button class="menu-item" data-limit-ul="0"><span data-i18n="unlimited">Без ограничений</span></button>
+                <button class="menu-item" data-limit-ul="250"><span class="limit-lbl">250 КБ/с</span></button>
+                <button class="menu-item" data-limit-ul="1000"><span class="limit-lbl">1 МБ/с</span></button>
+                <button class="menu-item" data-limit-ul="2000"><span class="limit-lbl">2 МБ/с</span></button>
+                <button class="menu-item" data-limit-ul="5000"><span class="limit-lbl">5 МБ/с</span></button>
+                <button class="menu-item" data-limit-ul="10000"><span class="limit-lbl">10 МБ/с</span></button>
+              </div>
+            </div>
+            <div class="menu-sep"></div>
+            <button class="menu-item" id="btnToggleAltSpeed">
+              <span id="altSpeedMenuLabel" data-i18n="alt_speed_on">Альтернативный лимит</span>
+            </button>
+          </div>
+        </div>
+
+        <span class="sb-sep"></span>
+
+        <span class="sb-speed dl">
+          <span class="ico" data-ico="arrow-down"></span>
+          <strong id="stDlSpeed" class="num">0 Б/с</strong>
+          <small id="stDlTotal" class="num">(0 Б)</small>
+        </span>
+
+        <span class="sb-sep"></span>
+
+        <span class="sb-speed ul">
+          <span class="ico" data-ico="arrow-up"></span>
+          <strong id="stUlSpeed" class="num">0 Б/с</strong>
+          <small id="stUlTotal" class="num">(0 Б)</small>
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Custom Right-Click Context Menu -->
+  <div id="contextMenu" class="context-menu hidden"></div>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="dndOverlay" class="dnd-overlay hidden">
+    <div class="dnd-box">
+      <span class="ico big" data-ico="file-down"></span>
+      <span data-i18n="dnd_drop_title">Отпустите .torrent-файл для добавления</span>
+    </div>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div id="modalBackdrop" class="modal-backdrop hidden"></div>
+
+  <!-- Add Torrent File Modal -->
+  <div id="modalAddTorrent" class="modal modal-lg hidden" role="dialog" aria-modal="true" aria-labelledby="modalAddTorrentTitle">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <h3 id="modalAddTorrentTitle" data-i18n="modal_add_torrent">Добавление торрента</h3>
+      </div>
+      <button type="button" class="mini-icon-btn modal-close" data-tip="close" data-i18n-aria="close" aria-label="Закрыть"><span class="ico" data-ico="x"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="torrent-preview-head">
+        <div id="atName" class="tp-name"></div>
+        <div id="atMeta" class="tp-meta num"></div>
+      </div>
+
+      <div class="form-row">
+        <label for="atFolder" data-i18n="save_path">Папка сохранения</label>
+        <div class="input-group">
+          <input id="atFolder" type="text" />
+          <button id="btnAtBrowse" class="btn btn-secondary btn-sm" data-i18n="browse">Обзор...</button>
+        </div>
+        <div id="atRecentDirs" class="recent-dirs hidden"></div>
+        <div class="path-meta-row">
+          <div id="atFinalPath" class="final-path-pill hidden"></div>
+          <div id="atDiskHint" class="field-hint num"></div>
+        </div>
+        <div id="atDiskWarn" class="disk-warn-banner hidden"></div>
+      </div>
+
+      <div class="form-inline-grid">
+        <div class="form-row">
+          <label for="atCategory" data-i18n="category">Категория</label>
+          <select id="atCategory"></select>
+        </div>
+        <div class="form-checks">
+          <label class="check-label"><input id="atCreateSubfolder" type="checkbox" class="toggle toggle-sm" checked /><span data-i18n="create_subfolder">Создать папку с названием торрента</span></label>
+          <label class="check-label"><input id="atPaused" type="checkbox" class="toggle toggle-sm" /><span data-i18n="add_paused">Добавить приостановленным</span></label>
+          <label class="check-label"><input id="atOverwrite" type="checkbox" class="toggle toggle-sm" /><span data-i18n="overwrite_files">Перезаписать существующие файлы</span></label>
+        </div>
+      </div>
+
+      <div class="files-picker-head">
+        <span id="atFilesSummary" class="fp-summary num"></span>
+        <div class="fp-controls">
+          <button id="btnAtSelectAll" class="btn btn-ghost btn-xs" data-i18n="select_all">Все</button>
+          <button id="btnAtSelectNone" class="btn btn-ghost btn-xs" data-i18n="select_none">Снять</button>
+          <select id="atFileSort" class="mini-select" data-i18n-aria="sort_by" aria-label="Сортировка файлов">
+            <option value="name" data-i18n="sort_name">По имени</option>
+            <option value="size_desc" data-i18n="sort_size_desc">Размер ↓</option>
+            <option value="size_asc" data-i18n="sort_size_asc">Размер ↑</option>
+          </select>
+          <input id="atFileSearch" type="text" class="mini-search" data-i18n-placeholder="filter_files" placeholder="Фильтр..." />
+        </div>
+      </div>
+      <div id="atFileTree" class="file-tree-box"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost modal-close" data-i18n="cancel">Отмена</button>
+      <button id="btnAtConfirm" class="btn btn-primary" data-i18n="start_download">Скачать</button>
+    </div>
+  </div>
+
+  <!-- Add Magnet Modal -->
+  <div id="modalAddMagnet" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalAddMagnetTitle">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <h3 id="modalAddMagnetTitle" data-i18n="modal_add_magnet">Добавить по ссылке</h3>
+      </div>
+      <button type="button" class="mini-icon-btn modal-close" data-tip="close" data-i18n-aria="close" aria-label="Закрыть"><span class="ico" data-ico="x"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="label-row">
+          <label for="amUris" data-i18n="magnet_label">Magnet-ссылки, URL или Info-Hash (по одной на строку)</label>
+          <div class="label-actions">
+            <button id="btnAmClear" type="button" class="btn btn-ghost btn-xs" data-i18n="clear_btn">Очистить</button>
+            <button id="btnAmPaste" type="button" class="btn btn-ghost btn-xs" data-i18n="paste_btn">Вставить</button>
+          </div>
+        </div>
+        <textarea id="amUris" rows="5" placeholder="magnet:?xt=urn:btih:..."></textarea>
+        <div id="amParseHint" class="field-hint num hidden"></div>
+      </div>
+      <div class="form-row">
+        <label for="amFolder" data-i18n="save_path">Папка сохранения</label>
+        <div class="input-group">
+          <input id="amFolder" type="text" />
+          <button id="btnAmBrowse" class="btn btn-secondary btn-sm" data-i18n="browse">Обзор...</button>
+        </div>
+        <div id="amRecentDirs" class="recent-dirs hidden"></div>
+        <div class="path-meta-row">
+          <div id="amFinalPath" class="final-path-pill hidden"></div>
+          <div id="amDiskHint" class="field-hint num"></div>
+        </div>
+      </div>
+      <div class="form-inline-grid">
+        <div class="form-row">
+          <label for="amCategory" data-i18n="category">Категория</label>
+          <select id="amCategory"></select>
+        </div>
+        <div class="form-checks">
+          <label class="check-label"><input id="amCreateSubfolder" type="checkbox" class="toggle toggle-sm" checked /><span data-i18n="create_subfolder">Создать папку с названием торрента</span></label>
+          <label class="check-label"><input id="amPaused" type="checkbox" class="toggle toggle-sm" /><span data-i18n="add_paused">Добавить приостановленным</span></label>
+          <label class="check-label"><input id="amOverwrite" type="checkbox" class="toggle toggle-sm" /><span data-i18n="overwrite_files">Перезаписать существующие файлы</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost modal-close" data-i18n="cancel">Отмена</button>
+      <button id="btnAmConfirm" class="btn btn-primary" data-i18n="add">Добавить</button>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="modalDelete" class="modal modal-sm hidden" role="dialog" aria-modal="true" aria-labelledby="modalDeleteTitle">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <h3 id="modalDeleteTitle" data-i18n="modal_delete">Удаление торрента</h3>
+      </div>
+      <button type="button" class="mini-icon-btn modal-close" data-tip="close" data-i18n-aria="close" aria-label="Закрыть"><span class="ico" data-ico="x"></span></button>
+    </div>
+    <div class="modal-body">
+      <p id="delPrompt" class="del-prompt"></p>
+      <div id="delTargetName" class="del-target"></div>
+      <label class="check-label danger-check">
+        <input id="delFilesCheck" type="checkbox" class="toggle toggle-sm" />
+        <span data-i18n="delete_files_disk">Также удалить скачанные файлы с диска</span>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost modal-close" data-i18n="cancel">Отмена</button>
+      <button id="btnDelConfirm" class="btn btn-danger" data-i18n="delete">Удалить</button>
+    </div>
+  </div>
+
+  <!-- Create Torrent Modal -->
+  <div id="modalCreate" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <h3 id="modalCreateTitle" data-i18n="create_torrent">Создать .torrent</h3>
+      </div>
+      <button type="button" class="mini-icon-btn modal-close" data-tip="close" data-i18n-aria="close" aria-label="Закрыть"><span class="ico" data-ico="x"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label for="ctSource" data-i18n="source_path">Исходный файл или папка</label>
+        <div class="input-group">
+          <input id="ctSource" type="text" />
+          <button id="btnCtPickFile" class="btn btn-secondary btn-sm" data-i18n="file">Файл...</button>
+          <button id="btnCtPickFolder" class="btn btn-secondary btn-sm" data-i18n="folder">Папка...</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="ctOutput" data-i18n="save_as">Сохранить как</label>
+        <div class="input-group">
+          <input id="ctOutput" type="text" />
+          <button id="btnCtSaveAs" class="btn btn-secondary btn-sm" data-i18n="browse">Обзор...</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="ctTrackers" data-i18n="trackers_label">Трекеры (по одному на строку)</label>
+        <textarea id="ctTrackers" rows="4">udp://tracker.opentrackr.org:1337/announce
+http://tracker.opentrackr.org:1337/announce
+udp://open.demonii.com:1337/announce
+udp://open.stealth.si:80/announce
+udp://tracker.torrent.eu.org:451/announce
+udp://explodie.org:6969/announce
+https://tracker.tamersunion.org:443/announce</textarea>
+        <div id="ctPrivateHint" class="ct-private-hint hidden"></div>
+      </div>
+      <div class="form-inline-grid">
+        <div class="form-row">
+          <label for="ctPieceSize" data-i18n="piece_size">Размер куска</label>
+          <select id="ctPieceSize">
+            <option value="" data-i18n="auto_opt">Авто</option>
+            <option value="65536">64 КБ</option>
+            <option value="262144">256 КБ</option>
+            <option value="524288">512 КБ</option>
+            <option value="1048576">1 МБ</option>
+            <option value="2097152">2 МБ</option>
+            <option value="4194304">4 МБ</option>
+            <option value="8388608">8 МБ</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="ctComment" data-i18n="comment">Комментарий</label>
+          <input id="ctComment" type="text" />
+        </div>
+      </div>
+      <div class="form-checks row">
+        <label class="check-label"><input id="ctPrivate" type="checkbox" class="toggle toggle-sm" /><span data-i18n="private_torrent">Частный торрент</span></label>
+        <label class="check-label"><input id="ctSeed" type="checkbox" class="toggle toggle-sm" checked /><span data-i18n="seed_after">Начать раздачу после создания</span></label>
+      </div>
+      <div id="ctProgressWrap" class="ct-progress hidden">
+        <div class="progress-track"><div id="ctProgressFill" class="progress-fill" style="width:0%"></div></div>
+        <span id="ctProgressPct" class="num">0%</span>
+      </div>
+      <div id="ctStatus" class="ct-status hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button id="btnCtAbort" class="btn btn-danger hidden" data-i18n="abort">Прервать</button>
+      <button class="btn btn-ghost modal-close" data-i18n="close">Закрыть</button>
+      <button id="btnCtStart" class="btn btn-primary" data-i18n="create_btn">Создать</button>
+    </div>
+  </div>
+
+  <!-- Streaming Media Player Modal -->
+  <div id="modalPlayer" class="modal modal-lg hidden" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <h3 id="playerTitle" data-i18n="player_title">Воспроизведение</h3>
+      </div>
+      <button type="button" class="mini-icon-btn modal-close" data-tip="close" data-i18n-aria="close" aria-label="Закрыть"><span class="ico" data-ico="x"></span></button>
+    </div>
+    <div class="modal-body player-body">
+      <div class="stream-stage">
+        <video id="streamVideo" class="stream-video" controls autoplay></video>
+        <div id="streamUnsupported" class="stream-unsupported hidden">
+          <span class="ico big" data-ico="film"></span>
+          <div id="streamUnsupportedTitle" class="su-title"></div>
+          <div id="streamUnsupportedDesc" class="su-desc"></div>
+        </div>
+      </div>
+      <div class="player-bar">
+        <span class="player-hint" data-i18n="player_hint">Потоковое чтение по HTTP Range. Для AVI/MKV/AC3 скопируйте ссылку в VLC или MPV.</span>
+        <div class="player-btns">
+          <button id="btnCopyStreamUrl" class="btn btn-secondary btn-sm">
+            <span class="ico" data-ico="copy"></span>
+            <span data-i18n="copy_vlc">Ссылка для VLC</span>
+          </button>
+          <button id="btnOpenExternalStream" class="btn btn-primary btn-sm">
+            <span class="ico" data-ico="external-link"></span>
+            <span data-i18n="open_external">Открыть в браузере</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modalSettings" class="modal modal-lg hidden" role="dialog" aria-modal="true" aria-labelledby="modalSettingsTitle">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <h3 id="modalSettingsTitle" data-i18n="settings_title">Настройки</h3>
+      </div>
+    </div>
+    <div class="settings-layout">
+      <aside class="settings-nav" id="settingsNav" role="tablist">
+        <button type="button" class="snav-item active" role="tab" aria-selected="true" data-stab="downloads"><span class="ico" data-ico="folder-open"></span><span data-i18n="stab_downloads">Загрузки</span></button>
+        <button type="button" class="snav-item" role="tab" aria-selected="false" data-stab="connection"><span class="ico" data-ico="globe"></span><span data-i18n="stab_connection">Подключение</span></button>
+        <button type="button" class="snav-item" role="tab" aria-selected="false" data-stab="speed"><span class="ico" data-ico="gauge"></span><span data-i18n="stab_speed">Скорость</span></button>
+        <button type="button" class="snav-item" role="tab" aria-selected="false" data-stab="appearance"><span class="ico" data-ico="palette"></span><span data-i18n="stab_appearance">Интерфейс</span></button>
+        <button type="button" class="snav-item" role="tab" aria-selected="false" data-stab="system"><span class="ico" data-ico="monitor"></span><span data-i18n="stab_system">Система</span></button>
+        <button type="button" class="snav-item" role="tab" aria-selected="false" data-stab="about"><span class="ico" data-ico="info"></span><span data-i18n="about">О программе</span></button>
+      </aside>
+      <div class="settings-content">
+        <div class="spane active" data-spane="downloads">
+          <div class="form-row">
+            <label for="setDlDir" data-i18n="default_dl_dir">Папка загрузок по умолчанию</label>
+            <div class="input-group">
+              <input id="setDlDir" type="text" />
+              <button id="btnSetDlBrowse" class="btn btn-secondary btn-sm" data-i18n="browse">Обзор...</button>
+            </div>
+          </div>
+          <label class="switch-row">
+            <span class="switch-text">
+              <strong data-i18n="create_subfolder_def">Создавать папку с названием торрента</strong>
+              <small id="setCreateSubfolderSub" data-i18n="create_subfolder_sub">При выборе C:\ автоматически создастся папка C:\Название_торрента</small>
+            </span>
+            <input id="setCreateSubfolder" type="checkbox" class="toggle" />
+          </label>
+          <label class="switch-row">
+            <span class="switch-text">
+              <strong data-i18n="auto_trackers">Добавлять публичные трекеры</strong>
+              <small data-i18n="auto_trackers_sub">Дополняет список трекеров открытыми узлами при добавлении торрента</small>
+            </span>
+            <input id="setAutoTrackers" type="checkbox" class="toggle" />
+          </label>
+          <label class="switch-row">
+            <span class="switch-text">
+              <strong data-i18n="start_paused_def">Добавлять приостановленными</strong>
+              <small data-i18n="start_paused_sub">Не запускать скачивание автоматически</small>
+            </span>
+            <input id="setStartPaused" type="checkbox" class="toggle" />
+          </label>
+          <label class="switch-row">
+            <span class="switch-text">
+              <strong data-i18n="overwrite_def">Перезаписывать существующие файлы</strong>
+              <small data-i18n="overwrite_sub">Разрешить перехеширование и докачку поверх существующих данных</small>
+            </span>
+            <input id="setOverwrite" type="checkbox" class="toggle" />
+          </label>
+          <label class="switch-row">
+            <span class="switch-text">
+              <strong data-i18n="confirm_del">Подтверждать удаление</strong>
+              <small data-i18n="confirm_del_sub">Показывать диалог подтверждения при удалении</small>
+            </span>
+            <input id="setConfirmDelete" type="checkbox" class="toggle" />
+          </label>
+        </div>
+
+        <div class="spane" data-spane="connection">
+          <div class="form-row">
+            <label for="setPortStart" data-i18n="port_range">Диапазон портов входящих соединений</label>
+            <div class="port-pair">
+              <input id="setPortStart" type="number" min="1024" max="65535" />
+              <span>—</span>
+              <input id="setPortEnd" type="number" min="1024" max="65535" />
+              <button type="button" id="btnRandomPort" class="btn btn-secondary btn-sm" data-i18n="random_port">Случайный</button>
+            </div>
+          </div>
+          <label class="switch-row">
+            <span class="switch-text"><strong>DHT</strong><small data-i18n="dht_sub">Распределённая хеш-таблица для поиска пиров без трекеров</small></span>
+            <input id="setDht" type="checkbox" class="toggle" />
+          </label>
+          <label class="switch-row">
+            <span class="switch-text"><strong>UPnP / NAT-PMP</strong><small data-i18n="upnp_sub">Автоматический проброс портов на маршрутизаторе</small></span>
+            <input id="setUpnp" type="checkbox" class="toggle" />
+          </label>
+          <label class="switch-row">
+            <span class="switch-text"><strong>uTP</strong><small data-i18n="utp_sub">Обмен данными поверх UDP</small></span>
+            <input id="setUtp" type="checkbox" class="toggle" />
+          </label>
+          <label class="switch-row">
+            <span class="switch-text"><strong>LSD</strong><small data-i18n="lsd_sub">Поиск пиров в локальной сети</small></span>
+            <input id="setLsd" type="checkbox" class="toggle" />
+          </label>
+          <label class="switch-row">
+            <span class="switch-text"><strong data-i18n="ipv4_only">Только IPv4</strong><small data-i18n="ipv4_sub">Не использовать IPv6-соединения</small></span>
+            <input id="setIpv4Only" type="checkbox" class="toggle" />
+          </label>
+        </div>
+
+        <div class="spane" data-spane="speed">
+          <div class="settings-group-title" data-i18n="global_limits">Обычный режим (0 — без ограничений)</div>
+          <div class="form-inline-grid">
+            <div class="form-row">
+              <div class="label-row">
+                <label for="setDlLimit" data-i18n="dl_limit_kib">Загрузка (КБ/с)</label>
+                <span id="hintSetDlLimit" class="speed-equiv num"></span>
+              </div>
+              <input id="setDlLimit" type="number" min="0" max="1000000" step="100" />
+            </div>
+            <div class="form-row">
+              <div class="label-row">
+                <label for="setUlLimit" data-i18n="ul_limit_kib">Отдача (КБ/с)</label>
+                <span id="hintSetUlLimit" class="speed-equiv num"></span>
+              </div>
+              <input id="setUlLimit" type="number" min="0" max="1000000" step="100" />
+            </div>
+          </div>
+
+          <div class="settings-group-title" data-i18n="alt_limits">Альтернативный режим</div>
+          <div class="form-inline-grid">
+            <div class="form-row">
+              <div class="label-row">
+                <label for="setAltDlLimit" data-i18n="alt_dl_kib">Загрузка (КБ/с)</label>
+                <span id="hintSetAltDlLimit" class="speed-equiv num"></span>
+              </div>
+              <input id="setAltDlLimit" type="number" min="0" max="1000000" step="50" />
+            </div>
+            <div class="form-row">
+              <div class="label-row">
+                <label for="setAltUlLimit" data-i18n="alt_ul_kib">Отдача (КБ/с)</label>
+                <span id="hintSetAltUlLimit" class="speed-equiv num"></span>
+              </div>
+              <input id="setAltUlLimit" type="number" min="0" max="1000000" step="50" />
+            </div>
+          </div>
+        </div>
+
+        <div class="spane" data-spane="appearance">
+          <div class="settings-group-title" data-i18n="theme_label">Тема оформления</div>
+          <div class="theme-grid" id="themeSwatchGrid">
+            <button type="button" class="theme-card" data-theme-pick="midnight">
+              <div class="tc-preview midnight"><span></span><span></span></div>
+              <strong data-i18n="theme_dark">Тёмная</strong>
+            </button>
+            <button type="button" class="theme-card" data-theme-pick="carbon">
+              <div class="tc-preview carbon"><span></span><span></span></div>
+              <strong data-i18n="theme_contrast">Контрастная</strong>
+            </button>
+            <button type="button" class="theme-card" data-theme-pick="nord">
+              <div class="tc-preview nord"><span></span><span></span></div>
+              <strong data-i18n="theme_slate">Сланцевая</strong>
+            </button>
+            <button type="button" class="theme-card" data-theme-pick="light">
+              <div class="tc-preview light"><span></span><span></span></div>
+              <strong data-i18n="theme_light">Светлая</strong>
+            </button>
+          </div>
+
+          <div class="form-inline-grid" style="margin-top:0.5rem">
+            <div class="form-row">
+              <label for="setLang" data-i18n="language">Язык</label>
+              <select id="setLang">
+                <option value="ru">Русский</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="setViewMode" data-i18n="view_mode_lbl">Отображение списка</label>
+              <select id="setViewMode">
+                <option value="table" data-i18n="view_table">Таблица</option>
+                <option value="cards" data-i18n="view_cards">Карточки</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:0.25rem">
+            <label for="setMarqueeMode" data-i18n="marquee_mode_lbl">Бегущая строка для длинных названий</label>
+            <select id="setMarqueeMode">
+              <option value="hover" data-i18n="marquee_hover">При наведении и выделении</option>
+              <option value="always" data-i18n="marquee_always">Всегда</option>
+              <option value="off" data-i18n="marquee_off">Выключена</option>
+            </select>
+          </div>
+
+          <div class="form-row scale-control-row">
+            <div class="label-row">
+              <label for="setUiScale" data-i18n="ui_scale_lbl">Масштаб интерфейса</label>
+              <span id="setUiScaleValue" class="scale-value-badge num">100%</span>
+            </div>
+            <div class="scale-slider-wrap">
+              <span class="scale-bound num">75%</span>
+              <input id="setUiScale" type="range" min="75" max="150" step="5" value="100" class="scale-slider" />
+              <span class="scale-bound num">150%</span>
+            </div>
+            <div class="scale-presets" id="uiScalePresets">
+              <button type="button" class="scale-chip num" data-scale-pick="80">80%</button>
+              <button type="button" class="scale-chip num" data-scale-pick="90">90%</button>
+              <button type="button" class="scale-chip num" data-scale-pick="100">100%</button>
+              <button type="button" class="scale-chip num" data-scale-pick="110">110%</button>
+              <button type="button" class="scale-chip num" data-scale-pick="125">125%</button>
+              <button type="button" class="scale-chip num" data-scale-pick="150">150%</button>
+            </div>
+          </div>
+
+          <label class="switch-row">
+            <span class="switch-text">
+              <strong data-i18n="cb_watch">Отслеживать Magnet в буфере обмена</strong>
+              <small data-i18n="cb_watch_sub">Предлагать добавление при копировании magnet-ссылки</small>
+            </span>
+            <input id="setClipboardWatch" type="checkbox" class="toggle" />
+          </label>
+        </div>
+
+        <div class="spane" data-spane="system">
+          <div class="sys-card">
+            <strong data-i18n="win_assoc_title">Ассоциация magnet: и .torrent</strong>
+            <p data-i18n="win_assoc_desc">Запись выполняется в ветку текущего пользователя (HKCU), права администратора не требуются.</p>
+            <div class="sys-btns">
+              <button id="btnWinAssoc" type="button" class="btn btn-primary btn-sm" data-i18n="win_assoc_btn">Назначить обработчиком</button>
+              <button id="btnWinUnassoc" type="button" class="btn btn-secondary btn-sm" data-i18n="win_unassoc_btn">Снять ассоциации</button>
+            </div>
+          </div>
+
+          <label class="switch-row">
+            <span class="switch-text">
+              <strong data-i18n="minimize_to_tray">Сворачивать в трей при закрытии</strong>
+              <small data-i18n="minimize_to_tray_sub">При нажатии на крестик клиент продолжает работу в области уведомлений</small>
+            </span>
+            <input id="setMinimizeToTray" type="checkbox" class="toggle" />
+          </label>
+
+          <label class="switch-row">
+            <span class="switch-text">
+              <strong data-i18n="autostart_win">Запускать при входе в Windows</strong>
+              <small data-i18n="autostart_sub">Автоматический старт клиента после загрузки системы</small>
+            </span>
+            <input id="setAutostart" type="checkbox" class="toggle" />
+          </label>
+
+          <div style="margin-top: 0.5rem;">
+            <button id="btnOpenDataDir" type="button" class="btn btn-secondary btn-sm">
+              <span class="ico" data-ico="folder-open"></span>
+              <span data-i18n="open_data_dir">Открыть папку данных</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="spane" data-spane="about">
+          <div class="about-hero">
+            <div class="about-hero-row">
+              <h2>MqTorrent</h2>
+              <span id="aboutVersion" class="about-badge num">v1.0.2</span>
+            </div>
+            <p data-i18n="about_desc">BitTorrent-клиент для Windows на базе librqbit.</p>
+          </div>
+
+          <div class="about-card">
+            <h4 data-i18n="about_info_title">Сведения</h4>
+            <div class="about-kv">
+              <span class="about-k" data-i18n="about_engine_lbl">Движок</span>
+              <span class="about-v num">librqbit 9.1 (Rust)</span>
+              <span class="about-k" data-i18n="about_ui_lbl">Интерфейс</span>
+              <span class="about-v">WebView2 · Google Sans (OFL)</span>
+              <span class="about-k" data-i18n="about_proto_lbl">Протоколы</span>
+              <span class="about-v">BitTorrent v1, Magnet, DHT, uTP, LSD, UPnP, HTTP Range</span>
+              <span class="about-k" data-i18n="about_platform_lbl">Платформа</span>
+              <span class="about-v">Windows x64</span>
+            </div>
+          </div>
+
+          <div class="about-card">
+            <h4 data-i18n="about_keys_title">Горячие клавиши</h4>
+            <div class="about-keys-grid">
+              <div class="ak-row"><kbd>Ctrl+O</kbd><span data-i18n="ak_add_torrent">Добавить .torrent</span></div>
+              <div class="ak-row"><kbd>Ctrl+M</kbd><span data-i18n="ak_add_magnet">Добавить Magnet / URL</span></div>
+              <div class="ak-row"><kbd>Ctrl+V</kbd><span data-i18n="ak_paste">Вставить из буфера</span></div>
+              <div class="ak-row"><kbd>Ctrl+F</kbd><span data-i18n="ak_search">Поиск / фильтр</span></div>
+              <div class="ak-row"><kbd>Space</kbd><span data-i18n="ak_toggle">Пауза / возобновить</span></div>
+              <div class="ak-row"><kbd>↑ / ↓</kbd><span data-i18n="ak_nav">Навигация по списку</span></div>
+              <div class="ak-row"><kbd>Del</kbd><span data-i18n="ak_delete">Удалить выбранные</span></div>
+              <div class="ak-row"><kbd>Ctrl +/- / 0</kbd><span data-i18n="ak_scale">Масштаб интерфейса</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span id="settingsSavedHint" class="settings-saved-hint" aria-live="polite"></span>
+      <button type="button" class="btn btn-primary modal-close" data-i18n="close">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Category Add / Edit Modal -->
+  <div id="modalCategory" class="modal modal-sm hidden" role="dialog" aria-modal="true" aria-labelledby="modalCategoryTitle">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <h3 id="modalCategoryTitle" data-i18n="cat_modal_add">Новая категория</h3>
+      </div>
+      <button type="button" class="mini-icon-btn modal-close" data-tip="close" data-i18n-aria="close" aria-label="Закрыть"><span class="ico" data-ico="x"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label for="catModalName" data-i18n="cat_name_lbl">Название</label>
+        <input id="catModalName" type="text" data-i18n-placeholder="cat_name_ph" placeholder="Название..." />
+      </div>
+      <div class="form-row">
+        <label for="catModalDir" data-i18n="cat_dir_lbl">Папка сохранения по умолчанию (необязательно)</label>
+        <div class="input-group">
+          <input id="catModalDir" type="text" data-i18n-placeholder="cat_dir_ph" placeholder="Использовать общую папку загрузок" />
+          <button id="btnCatModalBrowse" type="button" class="btn btn-secondary btn-sm" data-i18n="browse">Обзор...</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost modal-close" data-i18n="cancel">Отмена</button>
+      <button id="btnCatModalSave" type="button" class="btn btn-primary" data-i18n="save">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- Category Delete Confirmation Modal -->
+  <div id="modalDeleteCat" class="modal modal-sm hidden" role="dialog" aria-modal="true" aria-labelledby="modalDeleteCatTitle">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <h3 id="modalDeleteCatTitle" data-i18n="cat_del_title">Удаление категории</h3>
+      </div>
+      <button type="button" class="mini-icon-btn modal-close" data-tip="close" data-i18n-aria="close" aria-label="Закрыть"><span class="ico" data-ico="x"></span></button>
+    </div>
+    <div class="modal-body">
+      <p id="delCatPrompt" class="del-prompt"></p>
+      <div id="delCatTargetName" class="del-target"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost modal-close" data-i18n="cancel">Отмена</button>
+      <button id="btnDelCatConfirm" type="button" class="btn btn-danger" data-i18n="delete">Удалить</button>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
